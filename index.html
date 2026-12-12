@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Shelf</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Shelf">
+<meta name="theme-color" content="#3b1f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f6,#161114);--ink:light-dark(#1d1520,#f1ebef);--mut:light-dark(#6d6070,#a99ca8);--card:light-dark(#fff,#221a20);--line:light-dark(#e8e1e6,#33282f);--plum:#3b1f3a;--plum2:#55304f;--acc:#ff7a59;--paper:light-dark(#fffdf9,#1b1519)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+
+/* login */
+#login{position:fixed;inset:0;background:var(--plum);color:#fff;display:grid;place-items:center;padding:24px;z-index:50}
+#login form{width:100%;max-width:360px;text-align:center}
+.logo{width:96px;height:96px;margin:0 auto 22px;border-radius:24px;background:#55304f;display:grid;place-items:center;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.logo svg{width:56px;height:56px}
+#login h1{font-size:44px;margin-bottom:6px}
+#login p{color:#e6d3e2;margin:0 0 26px}
+#login input{width:100%;height:54px;border-radius:14px;border:0;padding:0 16px;font-size:17px;background:rgba(255,255,255,.14);color:#fff;text-align:center}
+#login input::placeholder{color:#dcc6d8}
+#login .btn{width:100%;margin-top:12px;height:54px;font-size:17px}
+#lErr{color:#ffb4a2;min-height:24px;margin-top:12px;font-size:15px}
+
+/* header */
+header.top{background:var(--plum);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1240px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px}
+.bar h1{font-size:clamp(32px,6vw,48px);flex:1}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.iconbtn svg{width:22px;height:22px}
+.sub{color:#e6d3e2;margin:6px 0 18px}
+.search{padding-bottom:16px}
+.search input{width:100%;height:46px;border-radius:12px;border:0;padding:0 14px;font-size:16px;background:rgba(255,255,255,.14);color:#fff}
+.search input::placeholder{color:#dcc6d8}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:16px;scrollbar-width:none}
+.chip{flex:none;height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:500}
+.chip[aria-pressed=true]{background:#fff;color:var(--plum);border-color:#fff}
+
+.cont{background:var(--plum2);color:#fff;padding:18px max(16px,env(safe-area-inset-left))}
+.cont button{all:unset;cursor:pointer;display:flex;gap:16px;align-items:center;width:100%}
+.cont .mini{width:58px;height:84px;border-radius:4px 8px 8px 4px;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.cont small{color:#e6d3e2;display:block}
+.cont strong{font-family:Fraunces,serif;font-size:22px;display:block;line-height:1.15}
+.prog{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc)}
+
+main{padding:24px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 18px}
+.item{all:unset;cursor:pointer;display:block}
+.item:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:8px}
+.cover{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;padding:14px 12px 12px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 24px -10px rgba(40,10,40,.5);transition:transform .15s}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(0,0,0,.18)}
+.item:hover .cover{transform:translateY(-3px)}
+.cover h3{font-size:18px;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cover .k{font-size:13px;opacity:.85;display:flex;justify-content:space-between;align-items:end;gap:6px}
+.meta{margin-top:8px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta b{display:block;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.mbar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--acc)}
+.empty{text-align:center;padding:40px 16px;color:var(--mut);max-width:520px;margin:0 auto}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:10px}
+.status{color:var(--mut);padding:30px 0;text-align:center}
+
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));height:58px;padding:0 24px 0 18px;border-radius:29px;border:0;background:var(--acc);color:#2a0f0a;font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px -6px rgba(255,90,50,.55);z-index:5}
+.fab svg{width:24px;height:24px}
+
+#reader{position:fixed;inset:0;background:var(--paper);z-index:10;display:flex;flex-direction:column}
+#reader.night{--paper:#121012;--ink:#e9e2d8;--mut:#9a9089;--line:#2a2528;color-scheme:dark}
+#reader.sepia{--paper:#f4ecd8;--ink:#3a2f22;--mut:#7d6d58;--line:#e2d6bb;color-scheme:light}
+.rbar{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));border-bottom:1px solid var(--line);color:var(--ink);background:var(--paper)}
+.rbar .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.rb{min-width:44px;height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:var(--ink);font-weight:600}
+.rb:hover{background:var(--line)}
+.rb svg{width:22px;height:22px}
+#rbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--ink)}
+.page{max-width:680px;margin:0 auto;padding:36px max(22px,env(safe-area-inset-left)) calc(80px + env(safe-area-inset-bottom));font-family:Literata,Georgia,serif;font-size:var(--fs,19px);line-height:1.7}
+.page h1{font-size:clamp(32px,7vw,46px);margin-bottom:8px}
+.page .by{font-family:Inter,sans-serif;color:var(--mut);font-size:15px;margin-bottom:32px}
+.page h2{font-size:1.4em;margin:1.6em 0 .6em}
+.page p{margin:0 0 1em;overflow-wrap:break-word}
+.page img{max-width:100%;border-radius:8px}
+.page iframe{width:100%;height:75vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#2a0f0a;font:600 16px Inter,sans-serif;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:#c8323b;color:#fff}
+.rprog{height:3px;background:var(--line)}
+.rprog i{display:block;height:100%;background:var(--acc);width:0}
+
+.veil{position:fixed;inset:0;background:rgba(20,8,20,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.veil{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{font-size:28px;margin-bottom:16px}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
+.f{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg)}
+textarea.f{min-height:200px;resize:vertical;font-family:Literata,Georgia,serif;line-height:1.6}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tabs button{flex:1;height:40px;border:0;border-radius:9px;background:transparent;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:24px 16px;text-align:center;color:var(--mut)}
+.row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.row .btn{flex:1}
+.err{color:#c8323b;font-size:14px;margin-top:10px}
+.hint{font-size:14px;color:var(--mut);margin-top:8px}
+.steps{padding-left:20px;margin:8px 0}
+.steps li{margin:6px 0}
+.menu button{display:flex;width:100%;align-items:center;min-height:52px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:17px;text-align:left;padding:0 4px}
+.menu button:last-child{border:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;z-index:60;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login">
+  <form id="lf" autocomplete="on">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#ff7a59" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5z"/><path d="M13 4h5.5c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5H13z" fill="#ff7a59"/></svg></div>
+    <h1>My Shelf</h1>
+    <p>Enter your password to open your shelf.</p>
+    <input type="text" name="username" value="me" autocomplete="username" hidden>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required>
+    <button class="btn" id="lBtn">Unlock</button>
+    <div id="lErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <h1>My Shelf</h1>
+      <button class="iconbtn" id="helpBtn" aria-label="Add to home screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
+      <button class="iconbtn" id="lockBtn" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    </div>
+    <p class="sub" id="count">Your books, notes and files.</p>
+    <div class="search"><input id="q" type="search" placeholder="Search your shelf" aria-label="Search your shelf" autocomplete="off"></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+  </div>
+</header>
+<section class="cont" id="cont" hidden><div class="wrap"><button id="contBtn"></button></div></section>
+<main><div class="wrap"><div id="shelf"><p class="status">Opening your shelf…</p></div></div></main>
+<button class="fab" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+</div>
+
+<div id="reader" hidden>
+  <div class="rbar">
+    <button class="rb" id="rBack" aria-label="Back to shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="t" id="rTitle"></span>
+    <button class="rb" id="rSmall" aria-label="Smaller text">A−</button>
+    <button class="rb" id="rBig" aria-label="Larger text">A+</button>
+    <button class="rb" id="rTheme" aria-label="Change page colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+    <button class="rb" id="rMore" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div class="rprog"><i id="rProg"></i></div>
+  <div id="rbody"><article class="page" id="rPage"></article></div>
+</div>
+
+<div class="veil" id="veil" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const COLORS=['#c2410c','#7c3aed','#0f766e','#b91c1c','#1d4ed8','#a21caf','#ca8a04','#334155','#be185d','#15803d','#9a3412','#4338ca'];
+const KINDS=[['all','All'],['book','Books'],['note','Notes'],['file','Files'],['local','On this phone'],['fav','Favourites']];
+const kindLabel={book:'Book',note:'Note',pdf:'PDF',image:'Image'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const isFile=k=>k==='pdf'||k==='image';
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const subtle=crypto.subtle;
+
+let key=null,items=[],filter=ls.get('shelf.filter','all'),cur=null,urls={};
+let prog=ls.get('shelf.prog',{}),opened=ls.get('shelf.opened',{}),favs=ls.get('shelf.favs',{});
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- crypto ---------- */
+async function getBin(path){const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('missing '+path);return new Uint8Array(await r.arrayBuffer())}
+async function decrypt(bytes,k=key){return new Uint8Array(await subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12)))}
+async function derive(pw){
+  const cfg=await (await fetch('salt.json?t='+Date.now(),{cache:'no-store'})).json();
+  const base=await subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return subtle.deriveKey({name:'PBKDF2',salt:unb64(cfg.salt),iterations:cfg.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt']);
+}
+
+/* ---------- phone-only storage (IndexedDB) ---------- */
+let idb=null;
+function openIdb(){return new Promise(res=>{try{const r=indexedDB.open('myshelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}})}
+function idbAll(){return new Promise(res=>{if(!idb)return res([]);const q=idb.transaction('items').objectStore('items').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
+function idbPut(v){return new Promise((res,rej)=>{const t=idb.transaction('items','readwrite');t.objectStore('items').put(v);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function idbDel(id){return new Promise(res=>{const t=idb.transaction('items','readwrite');t.objectStore('items').delete(id);t.oncomplete=res;t.onerror=res})}
+
+/* ---------- load ---------- */
+async function loadLibrary(){
+  let lib={books:[]};
+  try{lib=JSON.parse(new TextDecoder().decode(await decrypt(await getBin('library.bin'))))}
+  catch(e){if(e.name==='OperationError')throw e;$('#shelf').innerHTML='<p class="status">Couldn\'t load the shelf. Check your connection.</p>'}
+  if(!idb)idb=await openIdb();
+  const local=(await idbAll()).map(x=>({...x,local:true}));
+  items=[...lib.books,...local].sort((a,b)=>(b.added||0)-(a.added||0));
+  renderShelf();route();
+}
+async function unlock(pw){
+  const k=await derive(pw);
+  await decrypt(await getBin('library.bin'),k); // throws OperationError if wrong
+  key=k;
+  ls.set('shelf.key',b64(await subtle.exportKey('raw',k)));
+}
+async function showApp(){$('#login').hidden=true;$('#app').hidden=false;await loadLibrary()}
+
+$('#lf').onsubmit=async e=>{
+  e.preventDefault();
+  $('#lErr').textContent='';$('#lBtn').disabled=true;$('#lBtn').textContent='Unlocking…';
+  try{await unlock($('#pw').value);$('#pw').value='';await showApp()}
+  catch(x){$('#lErr').textContent=x.name==='OperationError'?'That password isn\'t right.':'Couldn\'t reach your shelf. Check your connection.'}
+  $('#lBtn').disabled=false;$('#lBtn').textContent='Unlock';
+};
+function lock(){key=null;ls.del('shelf.key');items=[];closeReader();$('#app').hidden=true;$('#login').hidden=false;$('#pw').focus()}
+
+/* ---------- shelf ---------- */
+function renderChips(){$('#chips').innerHTML=KINDS.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===filter}">${l}</button>`).join('')}
+function visible(){
+  const q=$('#q').value.trim().toLowerCase();
+  return items.filter(i=>{
+    if(filter==='fav'&&!favs[i.id])return false;
+    if(filter==='local'&&!i.local)return false;
+    if(filter==='file'&&!isFile(i.kind))return false;
+    if((filter==='book'||filter==='note')&&i.kind!==filter)return false;
+    if(q&&!((i.title||'')+' '+(i.author||'')).toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+const coverBg=i=>COLORS[hash(i.id+i.title)%COLORS.length];
+function renderShelf(){
+  const n=items.length;
+  $('#count').textContent=n?`${n} ${n===1?'thing':'things'} on your shelf.`:'Your books, notes and files.';
+  const last=items.filter(i=>opened[i.id]&&(prog[i.id]||0)<0.98).sort((a,b)=>opened[b.id]-opened[a.id])[0];
+  $('#cont').hidden=!last;
+  if(last){$('#contBtn').innerHTML=`<div class="mini" style="background:${coverBg(last)}"></div><span style="flex:1"><small>Continue reading</small><strong>${esc(last.title)}</strong><div class="prog"><i style="width:${Math.round((prog[last.id]||0)*100)}%"></i></div></span>`;$('#contBtn').dataset.id=last.id}
+  if(!n){$('#shelf').innerHTML=`<div class="empty"><h2>Your shelf is empty</h2><p>Ask Claude to write you a book, or tap Add.</p></div>`;return}
+  const v=visible();
+  if(!v.length){$('#shelf').innerHTML='<p class="status">Nothing matches.</p>';return}
+  $('#shelf').innerHTML=`<div class="grid">${v.map(i=>`<button class="item" data-id="${esc(i.id)}"><div class="cover" style="background:${coverBg(i)}"><h3>${esc(i.title||'Untitled')}</h3><div class="k"><span>${esc(i.author||'')}</span><span>${i.local?'Phone':kindLabel[i.kind]||''}</span></div></div><div class="meta"><b>${esc(i.title||'Untitled')}</b>${esc(i.author||kindLabel[i.kind]||'')}</div>${prog[i.id]?`<div class="mbar"><i style="width:${Math.round(prog[i.id]*100)}%"></i></div>`:''}</button>`).join('')}</div>`;
+}
+
+/* ---------- reader ---------- */
+let fs=ls.get('shelf.fs',19),rtheme=ls.get('shelf.rtheme','paper'),saveT=null,restoring=false;
+function applyReader(){$('#rPage').style.setProperty('--fs',fs+'px');$('#reader').className=rtheme==='paper'?'':rtheme}
+function paras(t){
+  return String(t).replace(/\r/g,'').split(/\n\s*\n/).map(b=>{
+    b=b.trim();if(!b)return '';
+    const m=b.match(/^#{1,3}\s+(.*)$/);
+    if(m&&!b.includes('\n'))return `<h2>${esc(m[1])}</h2>`;
+    return `<p>${esc(b).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\W)\*(?!\s)(.+?)\*(?=\W|$)/g,'$1<i>$2</i>').replace(/\n/g,'<br>')}</p>`;
+  }).join('');
+}
+async function contentOf(i){
+  if(i.local)return i.blob?{blob:i.blob}:{text:i.text||''};
+  const bytes=await decrypt(await getBin('books/'+i.id+'.bin'));
+  return isFile(i.kind)?{blob:new Blob([bytes],{type:i.mime||(i.kind==='pdf'?'application/pdf':'image/jpeg')})}:{text:new TextDecoder().decode(bytes)};
+}
+async function openItem(id,push=true){
+  const i=items.find(x=>x.id===id);if(!i)return;
+  cur=i;
+  if(push&&location.hash!=='#r-'+id)location.hash='r-'+id;
+  $('#rTitle').textContent=i.title||'Untitled';
+  $('#reader').hidden=false;document.body.style.overflow='hidden';
+  applyReader();
+  const head=`<h1>${esc(i.title||'Untitled')}</h1><div class="by">${esc([i.author,kindLabel[i.kind]].filter(Boolean).join(' · '))}</div>`;
+  $('#rPage').innerHTML=head+'<p class="status">Opening…</p>';
+  let body;
+  try{
+    const c=await contentOf(i);
+    if(c.blob){const u=urls[i.id]||(urls[i.id]=URL.createObjectURL(c.blob));body=i.kind==='image'?`<img src="${u}" alt="">`:`<p><a class="btn" href="${u}" target="_blank" rel="noopener">Open PDF full screen</a></p><iframe src="${u}" title="${esc(i.title)}"></iframe>`}
+    else body=paras(c.text);
+  }catch{body='<p>Couldn\'t open this. Check your connection and try again.</p>'}
+  if(cur!==i)return;
+  $('#rPage').innerHTML=head+body;
+  opened[i.id]=Date.now();ls.set('shelf.opened',opened);
+  restoring=true;
+  requestAnimationFrame(()=>{const b=$('#rbody');b.scrollTop=(b.scrollHeight-b.clientHeight)*(prog[i.id]||0);updProg();setTimeout(()=>restoring=false,300)});
+}
+function closeReader(){saveProg();cur=null;$('#reader').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);renderShelf()}
+function pct(){const b=$('#rbody');const m=b.scrollHeight-b.clientHeight;return m>0?Math.min(1,b.scrollTop/m):1}
+function updProg(){$('#rProg').style.width=(pct()*100)+'%'}
+function saveProg(){clearTimeout(saveT);if(!cur)return;prog[cur.id]=Math.round(pct()*1000)/1000;ls.set('shelf.prog',prog)}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$('#sheet').innerHTML=html;$('#veil').hidden=false}
+function closeSheet(){$('#veil').hidden=true;$('#sheet').innerHTML=''}
+
+function addSheet(){
+  let mode='write',file=null;
+  openSheet(`<h2>Add to this phone</h2>
+  <p class="hint" style="margin-top:-8px">Things you add here stay on this phone. To add something to every device, ask Claude to put it on your shelf.</p>
+  <div class="tabs" id="mtabs"><button data-m="write">Write or paste</button><button data-m="file">Upload</button></div>
+  <form id="af">
+    <label for="aTitle">Title</label><input class="f" id="aTitle">
+    <label for="aAuth">Author <span style="color:var(--mut)">(optional)</span></label><input class="f" id="aAuth">
+    <div data-p="write"><label for="aText">Text</label><textarea class="f" id="aText" placeholder="Leave a blank line between paragraphs. Start a line with # for a chapter heading."></textarea></div>
+    <div data-p="file"><label>File</label><div class="drop"><p style="margin:0 0 10px">PDF, photo, or a .txt book</p><label class="btn ghost" style="margin:0;display:inline-flex">Choose file<input type="file" id="aFile" accept=".pdf,.txt,.md,image/*" hidden></label><p id="fname" class="hint"></p></div></div>
+    <p class="err" id="aErr"></p>
+    <div class="row"><button type="button" class="btn ghost" id="aCancel">Cancel</button><button class="btn" id="aSave">Save</button></div>
+  </form>`);
+  const show=()=>{document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==mode);document.querySelectorAll('#mtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
+  show();
+  $('#mtabs').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;show()}};
+  $('#aFile').onchange=e=>{file=e.target.files[0];if(!file)return;$('#fname').textContent=file.name;if(!$('#aTitle').value)$('#aTitle').value=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')};
+  $('#aCancel').onclick=closeSheet;
+  $('#af').onsubmit=async e=>{
+    e.preventDefault();
+    const err=m=>$('#aErr').textContent=m;
+    if(!idb)return err('This browser can\'t save here. Ask Claude to add it instead.');
+    const title=$('#aTitle').value.trim();if(!title)return err('Give it a title.');
+    const it={id:newId(),title,author:$('#aAuth').value.trim(),added:Date.now()};
+    if(mode==='write'){it.kind='note';it.text=$('#aText').value;if(!it.text.trim())return err('Write something first.')}
+    else{
+      if(!file)return err('Choose a file first.');
+      if(/\.(txt|md)$/i.test(file.name)||file.type.startsWith('text/')){it.kind='book';it.text=await file.text()}
+      else{it.kind=file.type.startsWith('image/')?'image':'pdf';it.mime=file.type;it.blob=file}
+    }
+    try{await idbPut(it);closeSheet();toast('Saved on this phone');await loadLibrary()}catch(x){err('Couldn\'t save: '+(x?.message||'storage is full'))}
+  };
+}
+
+function moreSheet(){
+  const i=cur;if(!i)return;
+  openSheet(`<h2 style="font-size:22px">${esc(i.title)}</h2><div class="menu">
+    <button data-a="fav">${favs[i.id]?'Remove from favourites':'Add to favourites'}</button>
+    <button data-a="restart">Start again from the top</button>
+    ${i.local?'<button data-a="del" style="color:#c8323b">Delete from this phone</button>':''}
+    <button data-a="x">Close</button></div>
+    ${i.local?'':'<p class="hint">To change or remove this, ask Claude.</p>'}`);
+  $('#sheet').querySelector('.menu').onclick=async e=>{
+    const a=e.target.closest('button')?.dataset.a;if(!a)return;
+    if(a==='x')return closeSheet();
+    if(a==='fav'){favs[i.id]?delete favs[i.id]:favs[i.id]=1;ls.set('shelf.favs',favs);closeSheet();toast(favs[i.id]?'Added to favourites':'Removed from favourites');return}
+    if(a==='restart'){closeSheet();$('#rbody').scrollTop=0;saveProg();return}
+    if(a==='del'){openSheet(`<h2>Delete “${esc(i.title)}”?</h2><p>This removes it from this phone for good.</p><div class="row"><button class="btn ghost" id="dNo">Keep it</button><button class="btn danger" id="dYes">Delete</button></div>`);
+      $('#dNo').onclick=closeSheet;
+      $('#dYes').onclick=async()=>{await idbDel(i.id);closeSheet();closeReader();toast('Deleted');await loadLibrary()}}
+  };
+}
+
+function helpSheet(){
+  openSheet(`<h2>Put it on your home screen</h2>
+  <ol class="steps"><li>Open this site in <b>Safari</b> on your iPhone.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+  <p>It opens full screen like an app. You stay logged in on this phone until you tap the lock.</p>
+  <p class="hint">On Android: Chrome menu ⋮ → Add to Home screen.</p>
+  <div class="row"><button class="btn" id="hOk">Got it</button></div>`);
+  $('#hOk').onclick=closeSheet;
+}
+
+/* ---------- events ---------- */
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.k;ls.set('shelf.filter',filter);renderChips();renderShelf()};
+$('#q').oninput=renderShelf;
+$('#shelf').onclick=e=>{const b=e.target.closest('.item');if(b)openItem(b.dataset.id)};
+$('#contBtn').onclick=()=>openItem($('#contBtn').dataset.id);
+$('#addBtn').onclick=addSheet;
+$('#helpBtn').onclick=helpSheet;
+$('#lockBtn').onclick=lock;
+$('#rBack').onclick=closeReader;
+$('#rMore').onclick=moreSheet;
+$('#rSmall').onclick=()=>{fs=Math.max(14,fs-1);ls.set('shelf.fs',fs);applyReader()};
+$('#rBig').onclick=()=>{fs=Math.min(30,fs+1);ls.set('shelf.fs',fs);applyReader()};
+$('#rTheme').onclick=()=>{rtheme={paper:'sepia',sepia:'night',night:'paper'}[rtheme];ls.set('shelf.rtheme',rtheme);applyReader()};
+$('#rbody').addEventListener('scroll',()=>{updProg();if(restoring)return;clearTimeout(saveT);saveT=setTimeout(saveProg,800)},{passive:true});
+$('#veil').onclick=e=>{if(e.target.id==='veil')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#veil').hidden)closeSheet();else if(!$('#reader').hidden)closeReader()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
+const route=()=>{const m=location.hash.match(/^#r-([a-z0-9]+)$/i);if(m&&key){if(cur?.id!==m[1])openItem(m[1],false)}else if(!m&&cur)closeReader()};
+window.addEventListener('hashchange',route);
+
+renderChips();applyReader();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* auto-login with the saved key */
+(async()=>{
+  const saved=ls.get('shelf.key',null);
+  if(!saved){$('#pw').focus();return}
+  try{key=await subtle.importKey('raw',unb64(saved),'AES-GCM',true,['decrypt']);await showApp()}
+  catch(e){if(e.name==='OperationError'){lock()}else{$('#login').hidden=true;$('#app').hidden=false}}
+})();
+}
+</script>
+</body>
+</html>

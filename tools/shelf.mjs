@@ -1,0 +1,73 @@
+// Manage the encrypted shelf.
+//   SHELF_PASSWORD=... node tools/shelf.mjs init      create the key (once)
+//   node tools/shelf.mjs add <file> --title "T" [--author "A"] [--kind book|note]
+//   node tools/shelf.mjs list
+//   node tools/shelf.mjs remove <id>
+// The key lives outside the repo in ~/.my-shelf.key.json and is never committed.
+import {webcrypto as wc, randomBytes} from 'node:crypto';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
+const subtle = wc.subtle;
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const KEYFILE = path.join(os.homedir(), '.my-shelf.key.json');
+const ITER = 310000;
+const p = (...a) => path.join(ROOT, ...a);
+
+async function deriveRaw(pw, salt) {
+  const base = await subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const k = await subtle.deriveKey({name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
+  return Buffer.from(await subtle.exportKey('raw', k));
+}
+async function key() {
+  if (!fs.existsSync(KEYFILE)) throw new Error('No key yet: run init first.');
+  const {key} = JSON.parse(fs.readFileSync(KEYFILE, 'utf8'));
+  return subtle.importKey('raw', Buffer.from(key, 'base64'), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function enc(bytes, k) {
+  const iv = randomBytes(12);
+  return Buffer.concat([iv, Buffer.from(await subtle.encrypt({name: 'AES-GCM', iv}, k, bytes))]);
+}
+async function dec(buf, k) { return Buffer.from(await subtle.decrypt({name: 'AES-GCM', iv: buf.subarray(0, 12)}, k, buf.subarray(12))); }
+async function readLib(k) { return fs.existsSync(p('library.bin')) ? JSON.parse((await dec(fs.readFileSync(p('library.bin')), k)).toString('utf8')) : {books: []}; }
+async function writeLib(lib, k) { fs.writeFileSync(p('library.bin'), await enc(Buffer.from(JSON.stringify(lib)), k)); }
+
+const [cmd, ...rest] = process.argv.slice(2);
+const opt = n => { const i = rest.indexOf('--' + n); return i >= 0 ? rest[i + 1] : undefined; };
+
+if (cmd === 'init') {
+  const pw = process.env.SHELF_PASSWORD;
+  if (!pw) throw new Error('Set SHELF_PASSWORD.');
+  const salt = randomBytes(16);
+  const raw = await deriveRaw(pw, salt);
+  fs.writeFileSync(KEYFILE, JSON.stringify({key: raw.toString('base64')}), {mode: 0o600});
+  fs.writeFileSync(p('salt.json'), JSON.stringify({salt: salt.toString('base64'), iter: ITER}) + '\n');
+  fs.mkdirSync(p('books'), {recursive: true});
+  for (const f of fs.readdirSync(p('books'))) fs.unlinkSync(p('books', f));
+  await writeLib({books: []}, await key());
+  console.log('Shelf initialised. Key saved to', KEYFILE);
+} else if (cmd === 'add') {
+  const file = rest.find((a, i) => !a.startsWith('--') && !(rest[i - 1] || '').startsWith('--'));
+  if (!file) throw new Error('Give a file.');
+  const k = await key(), lib = await readLib(k);
+  const ext = path.extname(file).toLowerCase();
+  const mimes = {'.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif'};
+  const mime = mimes[ext];
+  const kind = mime ? (mime.startsWith('image/') ? 'image' : 'pdf') : (opt('kind') || 'book');
+  const id = Date.now().toString(36) + randomBytes(3).toString('hex');
+  const book = {id, title: opt('title') || path.basename(file, ext), author: opt('author') || '', kind, added: Date.now()};
+  if (mime) book.mime = mime;
+  fs.writeFileSync(p('books', id + '.bin'), await enc(fs.readFileSync(file), k));
+  lib.books.push(book);
+  await writeLib(lib, k);
+  console.log('Added', id, book.title);
+} else if (cmd === 'list') {
+  const lib = await readLib(await key());
+  for (const b of lib.books) console.log(b.id, '|', b.kind, '|', b.title, b.author ? '— ' + b.author : '');
+} else if (cmd === 'remove') {
+  const k = await key(), lib = await readLib(k);
+  lib.books = lib.books.filter(b => b.id !== rest[0]);
+  fs.rmSync(p('books', rest[0] + '.bin'), {force: true});
+  await writeLib(lib, k);
+  console.log('Removed', rest[0]);
+} else {
+  console.log('Commands: init, add, list, remove');
+}
