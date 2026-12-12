@@ -59,13 +59,36 @@ if (cmd === 'init') {
   lib.books.push(book);
   await writeLib(lib, k);
   console.log('Added', id, book.title);
+} else if (cmd === 'add-book') {
+  // A folder of chapter files "<id>-<slug>.md", each with YAML front matter (id, title, dek, section, minutes).
+  const dir = rest.find((a, i) => !a.startsWith('--') && !(rest[i - 1] || '').startsWith('--'));
+  if (!dir) throw new Error('Give a folder.');
+  const k = await key(), lib = await readLib(k);
+  const num = s => String(s).split('.').map(Number);
+  const files = fs.readdirSync(dir).filter(f => /^\d+\.\d+-.*\.md$/.test(f));
+  const chs = files.map(f => {
+    const raw = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '');
+    const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
+    const fm = {};
+    if (m) for (const l of m[1].split('\n')) { const i = l.indexOf(':'); if (i > 0) fm[l.slice(0, i).trim()] = l.slice(i + 1).trim(); }
+    return {id: fm.id || f.split('-')[0], t: fm.title || f, s: fm.section || '', m: Number(fm.minutes) || 0, d: fm.dek || '', body: m ? raw.slice(m[0].length) : raw};
+  }).sort((a, b) => { const x = num(a.id), y = num(b.id); return x[0] - y[0] || x[1] - y[1]; });
+  const id = Date.now().toString(36) + randomBytes(3).toString('hex');
+  const book = {id, title: opt('title') || path.basename(dir), author: opt('author') || '', kind: 'book', added: Date.now(), chapters: []};
+  for (const [n, c] of chs.entries()) {
+    fs.writeFileSync(p('books', `${id}-${n}.bin`), await enc(Buffer.from(c.body), k));
+    book.chapters.push({id: c.id, t: c.t, s: c.s, m: c.m, d: c.d});
+  }
+  lib.books.push(book);
+  await writeLib(lib, k);
+  console.log('Added book', id, book.title, '-', chs.length, 'chapters');
 } else if (cmd === 'list') {
   const lib = await readLib(await key());
   for (const b of lib.books) console.log(b.id, '|', b.kind, '|', b.title, b.author ? '— ' + b.author : '');
 } else if (cmd === 'remove') {
   const k = await key(), lib = await readLib(k);
   lib.books = lib.books.filter(b => b.id !== rest[0]);
-  fs.rmSync(p('books', rest[0] + '.bin'), {force: true});
+  for (const f of fs.readdirSync(p('books'))) if (f === rest[0] + '.bin' || f.startsWith(rest[0] + '-')) fs.rmSync(p('books', f));
   await writeLib(lib, k);
   console.log('Removed', rest[0]);
 } else {

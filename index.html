@@ -13,6 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +102,36 @@ main{padding:24px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#2a0f0a;font:600 16px Inter,sans-serif;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.danger{background:#c8323b;color:#fff}
+.page ul,.page ol{padding-left:1.3em;margin:0 0 1em}
+.page li{margin:.3em 0}
+.page blockquote{margin:1.2em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--acc);color:var(--mut);font-style:italic}
+.page h3{font-size:1.15em;margin:1.4em 0 .5em}
+.page hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.page .scroll{margin:1.2em 0}
+.page table{border-collapse:collapse;font:15px/1.4 Inter,sans-serif;width:100%}
+.page th,.page td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.page th{font-weight:600}
+.page a[href^="#ch-"]{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.qa{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;padding:0;font-family:Inter,sans-serif;font-size:.85em}
+.qa summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"Check yourself";display:block;font-weight:500;font-size:13px;color:var(--acc);margin-bottom:4px}
+.qa summary::after{content:"Tap to see the answer";display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:6px}
+.qa[open] summary::after{content:none}
+.qa>div{padding:0 16px 14px;border-top:1px solid var(--line);padding-top:12px}
+.eyebrow{font:500 14px Inter,sans-serif;color:var(--mut);margin-bottom:10px}
+.lead{font-size:1.1em;color:var(--mut);margin:0 0 2em}
+.toc h2{font-size:1.1em;margin:1.8em 0 .4em}
+.toc button{display:flex;width:100%;gap:12px;align-items:baseline;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 2px;min-height:48px;font:16px/1.35 Inter,sans-serif;color:var(--ink)}
+.toc button span:first-child{color:var(--mut);width:2.6em;flex:none;font-variant-numeric:tabular-nums}
+.toc button span:nth-child(2){flex:1}
+.toc button small{color:var(--mut);flex:none}
+.toc .done small{color:var(--acc);font-weight:600}
+.chnav{display:flex;gap:10px;margin-top:3em;flex-wrap:wrap;font-family:Inter,sans-serif}
+.chnav button{flex:1 1 200px;text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:12px 14px;min-height:56px;font-size:15px;color:var(--ink)}
+.chnav button small{display:block;color:var(--mut);font-size:13px}
+.chnav button.next{background:var(--acc);border-color:var(--acc);color:#2a0f0a}
+.chnav button.next small{color:#5a2416}
 .rprog{height:3px;background:var(--line)}
 .rprog i{display:block;height:100%;background:var(--acc);width:0}
 
@@ -161,6 +193,7 @@ textarea.f{min-height:200px;resize:vertical;font-family:Literata,Georgia,serif;l
   <div class="rbar">
     <button class="rb" id="rBack" aria-label="Back to shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="t" id="rTitle"></span>
+    <button class="rb" id="rToc" aria-label="Contents" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
     <button class="rb" id="rSmall" aria-label="Smaller text">A−</button>
     <button class="rb" id="rBig" aria-label="Larger text">A+</button>
     <button class="rb" id="rTheme" aria-label="Change page colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
@@ -252,56 +285,97 @@ const coverBg=i=>COLORS[hash(i.id+i.title)%COLORS.length];
 function renderShelf(){
   const n=items.length;
   $('#count').textContent=n?`${n} ${n===1?'thing':'things'} on your shelf.`:'Your books, notes and files.';
-  const last=items.filter(i=>opened[i.id]&&(prog[i.id]||0)<0.98).sort((a,b)=>opened[b.id]-opened[a.id])[0];
+  const last=items.filter(i=>opened[i.id]&&bookProg(i)<0.98).sort((a,b)=>opened[b.id]-opened[a.id])[0];
   $('#cont').hidden=!last;
-  if(last){$('#contBtn').innerHTML=`<div class="mini" style="background:${coverBg(last)}"></div><span style="flex:1"><small>Continue reading</small><strong>${esc(last.title)}</strong><div class="prog"><i style="width:${Math.round((prog[last.id]||0)*100)}%"></i></div></span>`;$('#contBtn').dataset.id=last.id}
+  if(last){$('#contBtn').innerHTML=`<div class="mini" style="background:${coverBg(last)}"></div><span style="flex:1"><small>Continue reading${last.chapters&&lastCh[last.id]!=null?' · '+esc(last.title):''}</small><strong>${esc(last.chapters&&lastCh[last.id]!=null?last.chapters[lastCh[last.id]]?.t:last.title)}</strong><div class="prog"><i style="width:${Math.round(bookProg(last)*100)}%"></i></div></span>`;$('#contBtn').dataset.id=last.id}
   if(!n){$('#shelf').innerHTML=`<div class="empty"><h2>Your shelf is empty</h2><p>Ask Claude to write you a book, or tap Add.</p></div>`;return}
   const v=visible();
   if(!v.length){$('#shelf').innerHTML='<p class="status">Nothing matches.</p>';return}
-  $('#shelf').innerHTML=`<div class="grid">${v.map(i=>`<button class="item" data-id="${esc(i.id)}"><div class="cover" style="background:${coverBg(i)}"><h3>${esc(i.title||'Untitled')}</h3><div class="k"><span>${esc(i.author||'')}</span><span>${i.local?'Phone':kindLabel[i.kind]||''}</span></div></div><div class="meta"><b>${esc(i.title||'Untitled')}</b>${esc(i.author||kindLabel[i.kind]||'')}</div>${prog[i.id]?`<div class="mbar"><i style="width:${Math.round(prog[i.id]*100)}%"></i></div>`:''}</button>`).join('')}</div>`;
+  $('#shelf').innerHTML=`<div class="grid">${v.map(i=>`<button class="item" data-id="${esc(i.id)}"><div class="cover" style="background:${coverBg(i)}"><h3>${esc(i.title||'Untitled')}</h3><div class="k"><span>${esc(i.author||'')}</span><span>${i.local?'Phone':kindLabel[i.kind]||''}</span></div></div><div class="meta"><b>${esc(i.title||'Untitled')}</b>${esc(i.author||kindLabel[i.kind]||'')}</div>${bookProg(i)?`<div class="mbar"><i style="width:${Math.round(bookProg(i)*100)}%"></i></div>`:''}</button>`).join('')}</div>`;
 }
 
 /* ---------- reader ---------- */
-let fs=ls.get('shelf.fs',19),rtheme=ls.get('shelf.rtheme','paper'),saveT=null,restoring=false;
+let fs=ls.get('shelf.fs',19),rtheme=ls.get('shelf.rtheme','paper'),saveT=null,restoring=false,curCh=null,lastCh=ls.get('shelf.lastch',{});
 function applyReader(){$('#rPage').style.setProperty('--fs',fs+'px');$('#reader').className=rtheme==='paper'?'':rtheme}
 function paras(t){
   return String(t).replace(/\r/g,'').split(/\n\s*\n/).map(b=>{
-    b=b.trim();if(!b)return '';
+    b=b.trim();if(!b||/^\{\{graphic:/.test(b))return '';
     const m=b.match(/^#{1,3}\s+(.*)$/);
     if(m&&!b.includes('\n'))return `<h2>${esc(m[1])}</h2>`;
-    return `<p>${esc(b).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\W)\*(?!\s)(.+?)\*(?=\W|$)/g,'$1<i>$2</i>').replace(/\n/g,'<br>')}</p>`;
+    return `<p>${esc(b).replace(/\n/g,'<br>')}</p>`;
   }).join('');
 }
-async function contentOf(i){
+function md(t){
+  if(!window.marked||!window.DOMPurify)return paras(t);
+  const L=String(t).replace(/\r/g,'').split('\n'),out=[];
+  for(let n=0;n<L.length;n++){
+    const l=L[n];
+    if(/^\{\{graphic:[^}]*\}\}\s*$/.test(l))continue;
+    if(l.startsWith('?? ')){const a=(L[n+1]||'').startsWith('!! ')?L[++n].slice(3):'';out.push('',`<details class="qa"><summary>${marked.parseInline(l.slice(3))}</summary><div>${marked.parseInline(a)}</div></details>`,'');continue}
+    out.push(l);
+  }
+  const html=DOMPurify.sanitize(marked.parse(out.join('\n').replace(/\]\(ch:([\d.]+)\)/g,'](#ch-$1)')),{FORBID_TAGS:['style','form','input','button','textarea','select','iframe'],FORBID_ATTR:['style']});
+  return html.replace(/<table>/g,'<div class="scroll"><table>').replace(/<\/table>/g,'</table></div>');
+}
+const pk=()=>cur.chapters?cur.id+'/'+curCh:cur.id;
+const chDone=(i,n)=>(prog[i.id+'/'+n]||0)>=0.95;
+function bookProg(i){if(!i.chapters)return prog[i.id]||0;let d=0;i.chapters.forEach((c,n)=>{if(chDone(i,n))d++});return d/i.chapters.length}
+async function contentOf(i,n){
   if(i.local)return i.blob?{blob:i.blob}:{text:i.text||''};
-  const bytes=await decrypt(await getBin('books/'+i.id+'.bin'));
+  const bytes=await decrypt(await getBin('books/'+i.id+(n!=null?'-'+n:'')+'.bin'));
   return isFile(i.kind)?{blob:new Blob([bytes],{type:i.mime||(i.kind==='pdf'?'application/pdf':'image/jpeg')})}:{text:new TextDecoder().decode(bytes)};
 }
-async function openItem(id,push=true){
+function tocHTML(i){
+  const lc=lastCh[i.id],secs=[];
+  i.chapters.forEach((c,n)=>{let s=secs[secs.length-1];if(!s||s.name!==c.s)secs.push(s={name:c.s,list:[]});s.list.push([c,n])});
+  const done=i.chapters.filter((c,n)=>chDone(i,n)).length;
+  return `<h1>${esc(i.title)}</h1><div class="by">${esc([i.author,i.chapters.length+' chapters',done?done+' read':''].filter(Boolean).join(' · '))}</div>
+  <p><button class="btn" data-c="${lc??0}">${lc!=null?'Continue: '+esc(i.chapters[lc]?.t||''):'Start reading'}</button></p>
+  <div class="toc">${secs.map(s=>`<h2>${esc(s.name||'Chapters')}</h2>${s.list.map(([c,n])=>`<button data-c="${n}" class="${chDone(i,n)?'done':''}"><span>${esc(c.id)}</span><span>${esc(c.t)}</span><small>${chDone(i,n)?'Read':c.m?c.m+' min':''}</small></button>`).join('')}`).join('')}</div>`;
+}
+async function openItem(id,ch=null,push=true){
   const i=items.find(x=>x.id===id);if(!i)return;
-  cur=i;
-  if(push&&location.hash!=='#r-'+id)location.hash='r-'+id;
-  $('#rTitle').textContent=i.title||'Untitled';
+  saveProg();
+  cur=i;curCh=i.chapters&&ch!=null&&i.chapters[ch]?+ch:null;
+  const h='r-'+id+(curCh!=null?'-c'+curCh:'');
+  if(push&&location.hash!=='#'+h)location.hash=h;
+  const c=curCh!=null?i.chapters[curCh]:null;
+  $('#rTitle').textContent=c?c.t:(i.title||'Untitled');
+  $('#rToc').hidden=!i.chapters;
   $('#reader').hidden=false;document.body.style.overflow='hidden';
   applyReader();
-  const head=`<h1>${esc(i.title||'Untitled')}</h1><div class="by">${esc([i.author,kindLabel[i.kind]].filter(Boolean).join(' · '))}</div>`;
+  opened[i.id]=Date.now();ls.set('shelf.opened',opened);
+  if(i.chapters&&curCh==null){$('#rPage').innerHTML=tocHTML(i);$('#rbody').scrollTop=0;$('#rProg').style.width=(bookProg(i)*100)+'%';return}
+  const head=c?`<div class="eyebrow">${esc(['Chapter '+c.id,c.s,c.m?c.m+' min':''].filter(Boolean).join(' · '))}</div><h1>${esc(c.t)}</h1>${c.d?`<p class="lead">${esc(c.d)}</p>`:''}`
+    :`<h1>${esc(i.title||'Untitled')}</h1><div class="by">${esc([i.author,kindLabel[i.kind]].filter(Boolean).join(' · '))}</div>`;
   $('#rPage').innerHTML=head+'<p class="status">Opening…</p>';
   let body;
   try{
-    const c=await contentOf(i);
-    if(c.blob){const u=urls[i.id]||(urls[i.id]=URL.createObjectURL(c.blob));body=i.kind==='image'?`<img src="${u}" alt="">`:`<p><a class="btn" href="${u}" target="_blank" rel="noopener">Open PDF full screen</a></p><iframe src="${u}" title="${esc(i.title)}"></iframe>`}
-    else body=paras(c.text);
+    const r=await contentOf(i,curCh);
+    if(r.blob){const u=urls[i.id]||(urls[i.id]=URL.createObjectURL(r.blob));body=i.kind==='image'?`<img src="${u}" alt="">`:`<p><a class="btn" href="${u}" target="_blank" rel="noopener">Open PDF full screen</a></p><iframe src="${u}" title="${esc(i.title)}"></iframe>`}
+    else body=md(r.text);
   }catch{body='<p>Couldn\'t open this. Check your connection and try again.</p>'}
-  if(cur!==i)return;
+  if(cur!==i||(c&&curCh!==i.chapters.indexOf(c)))return;
+  if(c){
+    const p=i.chapters[curCh-1],nx=i.chapters[curCh+1];
+    body+=`<div class="chnav">${p?`<button data-c="${curCh-1}"><small>Previous</small>${esc(p.t)}</button>`:''}${nx?`<button class="next" data-c="${curCh+1}"><small>Next chapter</small>${esc(nx.t)}</button>`:`<button class="next" data-c="toc"><small>You reached the end</small>Back to contents</button>`}</div>`;
+    lastCh[i.id]=curCh;ls.set('shelf.lastch',lastCh);
+  }
   $('#rPage').innerHTML=head+body;
-  opened[i.id]=Date.now();ls.set('shelf.opened',opened);
   restoring=true;
-  requestAnimationFrame(()=>{const b=$('#rbody');b.scrollTop=(b.scrollHeight-b.clientHeight)*(prog[i.id]||0);updProg();setTimeout(()=>restoring=false,300)});
+  requestAnimationFrame(()=>{const b=$('#rbody');b.scrollTop=(b.scrollHeight-b.clientHeight)*(prog[pk()]||0);updProg();setTimeout(()=>restoring=false,300)});
 }
-function closeReader(){saveProg();cur=null;$('#reader').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);renderShelf()}
+function closeReader(){saveProg();cur=null;curCh=null;$('#reader').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);renderShelf()}
 function pct(){const b=$('#rbody');const m=b.scrollHeight-b.clientHeight;return m>0?Math.min(1,b.scrollTop/m):1}
-function updProg(){$('#rProg').style.width=(pct()*100)+'%'}
-function saveProg(){clearTimeout(saveT);if(!cur)return;prog[cur.id]=Math.round(pct()*1000)/1000;ls.set('shelf.prog',prog)}
+function updProg(){if(cur?.chapters&&curCh==null)return;$('#rProg').style.width=(pct()*100)+'%'}
+function saveProg(){clearTimeout(saveT);if(!cur||(cur.chapters&&curCh==null))return;const p=Math.round(pct()*1000)/1000;if(cur.chapters&&p<(prog[pk()]||0)&&prog[pk()]>=0.95)return;prog[pk()]=p;ls.set('shelf.prog',prog)}
+$('#rPage').addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#ch-"]');
+  if(a){e.preventDefault();const n=cur?.chapters?.findIndex(c=>c.id===a.getAttribute('href').slice(4));if(n>=0)openItem(cur.id,n);else toast('That chapter isn\'t written yet');return}
+  const b=e.target.closest('[data-c]');
+  if(b&&cur){const v=b.dataset.c;openItem(cur.id,v==='toc'?null:+v)}
+});
+$('#rToc').onclick=()=>cur&&openItem(cur.id,null);
 
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sheet').innerHTML=html;$('#veil').hidden=false}
@@ -353,7 +427,7 @@ function moreSheet(){
     const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a==='x')return closeSheet();
     if(a==='fav'){favs[i.id]?delete favs[i.id]:favs[i.id]=1;ls.set('shelf.favs',favs);closeSheet();toast(favs[i.id]?'Added to favourites':'Removed from favourites');return}
-    if(a==='restart'){closeSheet();$('#rbody').scrollTop=0;saveProg();return}
+    if(a==='restart'){closeSheet();$('#rbody').scrollTop=0;if(cur)prog[pk()]=0;saveProg();return}
     if(a==='del'){openSheet(`<h2>Delete “${esc(i.title)}”?</h2><p>This removes it from this phone for good.</p><div class="row"><button class="btn ghost" id="dNo">Keep it</button><button class="btn danger" id="dYes">Delete</button></div>`);
       $('#dNo').onclick=closeSheet;
       $('#dYes').onclick=async()=>{await idbDel(i.id);closeSheet();closeReader();toast('Deleted');await loadLibrary()}}
@@ -373,11 +447,11 @@ function helpSheet(){
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.k;ls.set('shelf.filter',filter);renderChips();renderShelf()};
 $('#q').oninput=renderShelf;
 $('#shelf').onclick=e=>{const b=e.target.closest('.item');if(b)openItem(b.dataset.id)};
-$('#contBtn').onclick=()=>openItem($('#contBtn').dataset.id);
+$('#contBtn').onclick=()=>{const id=$('#contBtn').dataset.id;openItem(id,lastCh[id]??null)};
 $('#addBtn').onclick=addSheet;
 $('#helpBtn').onclick=helpSheet;
 $('#lockBtn').onclick=lock;
-$('#rBack').onclick=closeReader;
+$('#rBack').onclick=()=>{if(cur?.chapters&&curCh!=null)openItem(cur.id,null);else closeReader()};
 $('#rMore').onclick=moreSheet;
 $('#rSmall').onclick=()=>{fs=Math.max(14,fs-1);ls.set('shelf.fs',fs);applyReader()};
 $('#rBig').onclick=()=>{fs=Math.min(30,fs+1);ls.set('shelf.fs',fs);applyReader()};
@@ -386,7 +460,7 @@ $('#rbody').addEventListener('scroll',()=>{updProg();if(restoring)return;clearTi
 $('#veil').onclick=e=>{if(e.target.id==='veil')closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#veil').hidden)closeSheet();else if(!$('#reader').hidden)closeReader()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
-const route=()=>{const m=location.hash.match(/^#r-([a-z0-9]+)$/i);if(m&&key){if(cur?.id!==m[1])openItem(m[1],false)}else if(!m&&cur)closeReader()};
+const route=()=>{const m=location.hash.match(/^#r-([a-z0-9]+)(?:-c(\d+))?$/i);if(m&&key){const c=m[2]!=null?+m[2]:null;if(cur?.id!==m[1]||curCh!==c)openItem(m[1],c,false)}else if(!m&&cur)closeReader()};
 window.addEventListener('hashchange',route);
 
 renderChips();applyReader();
