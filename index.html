@@ -93,24 +93,24 @@ main{padding:24px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 .rb svg{width:22px;height:22px}
 #rbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--ink)}
 .page{max-width:680px;margin:0 auto;padding:36px max(22px,env(safe-area-inset-left)) calc(80px + env(safe-area-inset-bottom));font-family:Literata,Georgia,serif;font-size:var(--fs,19px);line-height:1.7}
-.page h1{font-size:clamp(32px,7vw,46px);margin-bottom:8px}
+:where(.page) > h1,.pq h1{font-size:clamp(32px,7vw,46px);margin-bottom:8px}
 .page .by{font-family:Inter,sans-serif;color:var(--mut);font-size:15px;margin-bottom:32px}
-.page h2{font-size:1.4em;margin:1.6em 0 .6em}
-.page p{margin:0 0 1em;overflow-wrap:break-word}
-.page img{max-width:100%;border-radius:8px}
+:where(.page) > h2{font-size:1.4em;margin:1.6em 0 .6em}
+:where(.page) > p{margin:0 0 1em;overflow-wrap:break-word}
+:where(.page) > img{max-width:100%;border-radius:8px}
 .page iframe{width:100%;height:75vh;border:1px solid var(--line);border-radius:8px;background:#fff}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#2a0f0a;font:600 16px Inter,sans-serif;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.danger{background:#c8323b;color:#fff}
-.page ul,.page ol{padding-left:1.3em;margin:0 0 1em}
-.page li{margin:.3em 0}
-.page blockquote{margin:1.2em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--acc);color:var(--mut);font-style:italic}
-.page h3{font-size:1.15em;margin:1.4em 0 .5em}
-.page hr{border:0;border-top:1px solid var(--line);margin:2em 0}
-.page .scroll{margin:1.2em 0}
-.page table{border-collapse:collapse;font:15px/1.4 Inter,sans-serif;width:100%}
-.page th,.page td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-.page th{font-weight:600}
+:where(.page) > ul,:where(.page) > ol{padding-left:1.3em;margin:0 0 1em}
+:where(.page) > :is(ul,ol) > li{margin:.3em 0}
+:where(.page) > blockquote{margin:1.2em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--acc);color:var(--mut);font-style:italic}
+:where(.page) > h3{font-size:1.15em;margin:1.4em 0 .5em}
+:where(.page) > hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+:where(.page) > .scroll{margin:1.2em 0}
+:where(.page) > .scroll table{border-collapse:collapse;font:15px/1.4 Inter,sans-serif;width:100%}
+:where(.page) > .scroll :is(th,td){border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+:where(.page) > .scroll th{font-weight:600}
 .page a[href^="#ch-"]{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
 .qa{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;padding:0;font-family:Inter,sans-serif;font-size:.85em}
 .qa summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
@@ -132,6 +132,54 @@ main{padding:24px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 .chnav button small{display:block;color:var(--mut);font-size:13px}
 .chnav button.next{background:var(--acc);border-color:var(--acc);color:#2a0f0a}
 .chnav button.next small{color:#5a2416}
+.pq{font-family:Inter,sans-serif;font-size:16px;line-height:1.5}
+.pq .top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;margin-bottom:10px}
+.pq .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:28px}
+.pq .bar i{display:block;height:100%;background:var(--acc)}
+.pq .kind{font-size:13px;color:var(--acc);font-weight:600;margin:0 0 6px}
+.pq .prompt{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 20px}
+.pq .term{font:700 32px/1.1 Fraunces,Georgia,serif;margin:0 0 6px}
+.pq .aka{color:var(--mut);margin:0 0 20px;font-size:14px}
+.pq .ch{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:14px 16px;margin:0 0 10px;min-height:52px;font:16px/1.45 Inter,sans-serif;color:var(--ink)}
+.pq .ch:hover:not(:disabled){border-color:var(--acc)}
+.pq .ch:disabled{cursor:default}
+.pq .ch.ok{border-color:#2f7d4f;background:color-mix(in srgb,#2f7d4f 12%,transparent)}
+.pq .ch.no{border-color:#c8323b;background:color-mix(in srgb,#c8323b 10%,transparent)}
+.pq .fb{border-radius:12px;padding:14px 16px;margin:14px 0;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pq .fb b.okt{color:#2f7d4f}.pq .fb b.not{color:#c8323b}
+.pq .fb p{margin:.4em 0 0}
+.pq .ex{color:var(--mut);font-size:15px}
+.pq .act{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pq .act .btn{flex:1 1 160px}
+.pq .tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pq .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pq .seg button{width:48px;height:44px;border:0;background:transparent;font-size:18px;color:var(--ink)}
+.pq .seg button+button{border-left:1px solid var(--line)}
+.pq .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pq .tr.ok .seg{border-color:#2f7d4f;box-shadow:0 0 0 1px #2f7d4f}.pq .tr.no .seg{border-color:#c8323b;box-shadow:0 0 0 1px #c8323b}
+.pq .tr small{display:block;color:#c8323b;font-size:13px}
+.pq .done{text-align:center;padding:30px 0}
+.pq .score{font:700 64px/1 Fraunces,Georgia,serif;color:var(--acc);margin:10px 0}
+.dg{margin:4px 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.dg .t{font-weight:600;margin:0 0 10px}
+.dg .br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}
+.dg .br span:nth-child(2){height:14px;border-radius:3px;background:var(--line)}
+.dg .br span:nth-child(2) i{display:block;height:100%;border-radius:3px;background:var(--mut)}
+.dg .br.m span:nth-child(2) i{background:var(--acc)}.dg .br.m{font-weight:600}
+.dg .fl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dg .fl span{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.dg .fl span.m{border-color:var(--acc);color:var(--acc);font-weight:700}
+.dg .fl em{color:var(--mut);font-style:normal}
+.dg .sp{display:flex;height:28px;border-radius:6px;overflow:hidden;margin-bottom:8px}
+.dg .sp i{background:var(--mut);opacity:.45;border-right:2px solid var(--paper)}.dg .sp i.m{background:var(--acc);opacity:1}
+.dg .lg{display:flex;flex-wrap:wrap;gap:4px 16px}
+.dg .lg .m{color:var(--acc);font-weight:600}
+.dg .st div{display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px}
+.dg .st div.m{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+.dg .st h4{margin:8px 0 2px;font-size:12px;color:var(--mut);font-weight:600}
+.dg svg{width:100%;height:140px;display:block}
+.pqhome .btn{width:100%;justify-content:flex-start;text-align:left;gap:12px;margin:0 0 10px;padding-block:10px}
+.pqhome .btn.ghost small{margin-left:auto;color:var(--mut);font-weight:500}
 .rprog{height:3px;background:var(--line)}
 .rprog i{display:block;height:100%;background:var(--acc);width:0}
 
@@ -294,6 +342,126 @@ function renderShelf(){
   $('#shelf').innerHTML=`<div class="grid">${v.map(i=>`<button class="item" data-id="${esc(i.id)}"><div class="cover" style="background:${coverBg(i)}"><h3>${esc(i.title||'Untitled')}</h3><div class="k"><span>${esc(i.author||'')}</span><span>${i.local?'Phone':kindLabel[i.kind]||''}</span></div></div><div class="meta"><b>${esc(i.title||'Untitled')}</b>${esc(i.author||kindLabel[i.kind]||'')}</div>${bookProg(i)?`<div class="mbar"><i style="width:${Math.round(bookProg(i)*100)}%"></i></div>`:''}</button>`).join('')}</div>`;
 }
 
+/* ---------- practice ---------- */
+const quizCache={},gfxCache={};
+let quiz=null,srs=ls.get('shelf.srs',{});
+const DAY=864e5,IV=[0,1,3,7,14,30,60];
+function loadQuiz(i){return quizCache[i.id]||(quizCache[i.id]=getBin('books/'+i.id+'-quiz.bin').then(async b=>JSON.parse(new TextDecoder().decode(await decrypt(b)))).catch(e=>{delete quizCache[i.id];throw e}))}
+function loadGfx(i){
+  return gfxCache[i.id]||(gfxCache[i.id]=(async()=>{
+    const css=new TextDecoder().decode(await decrypt(await getBin('books/'+i.id+'-gfxcss.bin')));
+    const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    const js=await decrypt(await getBin('books/'+i.id+'-gfxjs.bin'));
+    const u=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+    return window.FG;
+  })().catch(e=>{delete gfxCache[i.id];throw e}));
+}
+async function mountGfx(i){
+  if(!i.extras?.gfxjs||!document.querySelector('#rPage .fgslot'))return;
+  try{const FG=await loadGfx(i);if(cur!==i)return;document.querySelectorAll('#rPage .fgslot').forEach(el=>{if(!el.dataset.on){el.dataset.on=1;FG.mount(el)}})}catch{}
+}
+const shuffle=a=>{a=a.slice();for(let n=a.length-1;n>0;n--){const r=Math.floor(Math.random()*(n+1));[a[n],a[r]]=[a[r],a[n]]}return a};
+const numId=s=>String(s).split('.').map(Number);
+const inRange=(id,a,b)=>{const x=numId(id),f=numId(a),t=numId(b);const v=x[0]*1000+x[1];return v>=f[0]*1000+f[1]&&v<=t[0]*1000+t[1]};
+const dueTime=it=>srs[it.id]?.d??Infinity;
+const LINES={inv:'Inventory',cash:'Cash',cfo:'Operating cash flow',opex:'Operating expenses',re:'Retained earnings',ar:'Accounts receivable',ppe:'Property, plant & equipment',cfi:'Investing cash flow',intang:'Intangible assets',goodwill:'Goodwill',da:'Depreciation & amortization',impair:'Impairment charge',paidin:'Paid-in capital',treasury:'Treasury stock',cff:'Financing cash flow',rev:'Revenue',ap:'Accounts payable',cogs:'Cost of goods sold',accrued:'Accrued expenses',prepaid:'Prepaid expenses',defrev:'Deferred revenue',debt:'Debt',int:'Interest expense',invest:'Investments',tax:'Taxes',gain:'Gain on sale'};
+const STMT={is:['Income statement',[['','rev','Revenue'],['','cogs','Cost of goods sold'],['','gp','Gross profit'],['','opex','Operating expenses'],['','oi','Operating income'],['','int','Interest'],['','tax','Taxes'],['','ni','Net income']]],
+  bs:['Balance sheet',[['Assets','cash','Cash'],['','ar','Accounts receivable'],['','inv','Inventory'],['','ppe','Property, plant & equipment'],['','intang','Intangibles'],['Liabilities','ap','Accounts payable'],['','debt','Debt'],['Equity','paidin','Paid-in capital'],['','re','Retained earnings']]],
+  cf:['Cash flow statement',[['','cfo','Operating cash flow'],['','cfi','Investing cash flow'],['','cff','Financing cash flow'],['','net','Change in cash']]]};
+function fmtN(v,d){return (d.prefix||'')+(Math.abs(v)>=1000?v.toLocaleString():String(v))+(d.unit||'')}
+function diagram(d){
+  if(!d)return '';
+  const t=d.title?`<p class="t">${esc(d.title)}</p>`:'';
+  if(d.type==='bars'){const mx=Math.max(...d.bars.map(b=>Math.abs(b.value)))||1;return `<div class="dg">${t}${d.bars.map(b=>`<div class="br${b.mark?' m':''}"><span>${esc(b.label)}</span><span><i style="width:${Math.max(1,Math.abs(b.value)/mx*100)}%"></i></span><span>${esc(fmtN(b.value,d))}</span></div>`).join('')}</div>`}
+  if(d.type==='flow')return `<div class="dg"><div class="fl">${d.steps.map((s,n)=>`${n?'<em>→</em>':''}<span class="${n===d.mark?'m':''}">${esc(s)}</span>`).join('')}</div></div>`;
+  if(d.type==='split'){const tot=d.parts.reduce((a,p)=>a+p.value,0)||1;return `<div class="dg">${t}<div class="sp">${d.parts.map(p=>`<i class="${p.mark?'m':''}" style="width:${p.value/tot*100}%"></i>`).join('')}</div><div class="lg">${d.parts.map(p=>`<span class="${p.mark?'m':''}">${esc(p.label)} ${esc(fmtN(p.value,d))}</span>`).join('')}</div></div>`}
+  if(d.type==='gap')return `<div class="dg"><div class="fl"><span class="m">${esc(d.first)}</span><em>→ ${d.hold?esc(d.hold)+' →':'time passes →'}</em><span>${esc(d.then)}</span></div><p class="t" style="margin:10px 0 0;font-weight:400;color:var(--mut)">${d.firstClock==='earn'?'Earned first, cash later':'Cash first, used up later'}</p></div>`;
+  if(d.type==='statement'){const s=STMT[d.which];if(!s)return '';return `<div class="dg st"><p class="t">${s[0]}</p>${s[1].map(([h,k,l])=>`${h?`<h4>${h}</h4>`:''}<div class="${k===d.mark?'m':''}"><span>${l}</span><span>${k===d.mark?'←':''}</span></div>`).join('')}</div>`}
+  if(d.type==='line'){const v=d.points.map(p=>p.value),mn=Math.min(...v),mx=Math.max(...v),W=300,H=110,n=v.length-1||1;const pts=v.map((y,i)=>`${(i/n*W).toFixed(1)},${(H-(mx===mn?.5:(y-mn)/(mx-mn))*H+10).toFixed(1)}`);
+    return `<div class="dg">${t}<svg viewBox="-10 0 ${W+20} ${H+30}" preserveAspectRatio="none"><polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="lg" style="justify-content:space-between"><span>${esc(d.points[0].label)}: ${esc(fmtN(v[0],d))}</span><span class="m">${esc(d.points[n].label)}: ${esc(fmtN(v[n],d))}</span></div></div>`}
+  return '';
+}
+async function fillPractice(i){
+  const box=$('#pqhome');if(!box)return;
+  try{const q=await loadQuiz(i);if(cur!==i||!document.contains(box))return;const now=Date.now();const due=allItems(q).filter(it=>srs[it.id]&&srs[it.id].d<=now).length;
+    box.querySelector('[data-q=review]').innerHTML=due?`Review ${due} due question${due===1?'':'s'}`:'Review (nothing due yet)';
+    box.insertAdjacentHTML('beforeend',`<p class="hint" style="margin:14px 0 8px">Checkpoints mix questions from a group of chapters.</p>`+q.checkpoints.map(c=>`<button class="btn ghost" data-q="cp:${esc(c.id)}">${esc(c.title)}<small>${esc(c.from)}–${esc(c.to)}</small></button>`).join(''))}catch{}
+}
+function allItems(q){return Object.values(q.chapters).flat()}
+async function startQuiz(i,mode){
+  $('#rPage').innerHTML='<p class="status">Loading practice…</p>';
+  let q;try{q=await loadQuiz(i)}catch{$('#rPage').innerHTML='<p>Couldn\'t load the practice questions. Check your connection.</p>';return}
+  const byId={};allItems(q).forEach(it=>byId[it.id]=it);
+  let pool=[],title='Practice',back=curCh;
+  const [kind,arg]=mode.split(':');
+  const now=Date.now();
+  if(kind==='ch'){pool=q.chapters[arg]||[];title='Chapter '+arg+' practice';pool=shuffle(pool).sort((a,b)=>(srs[a.id]?dueTime(a)-now:-1)-(srs[b.id]?dueTime(b)-now:-1)).slice(0,12)}
+  else if(kind==='cp'){const c=q.checkpoints.find(x=>x.id===arg);title=c?c.title:'Checkpoint';pool=shuffle(Object.entries(q.chapters).filter(([id])=>c&&inRange(id,c.from,c.to)).flatMap(([,v])=>v)).slice(0,c?.size||15)}
+  else{pool=shuffle(allItems(q).filter(it=>srs[it.id]&&srs[it.id].d<=now)).slice(0,20);title='Review'}
+  if(!pool.length){$('#rPage').innerHTML=`<div class="pq done"><h1>All caught up</h1><p>No questions are due right now. Practice a chapter to add more to your review pile.</p><div class="act"><button class="btn" data-c="toc">Back to contents</button></div></div>`;return}
+  quiz={i,title,items:pool,n:0,right:0,byId,back,again:new Set()};
+  $('#rTitle').textContent=title;$('#rbody').scrollTop=0;
+  showQ();
+}
+function grade(it,ok){
+  const s=srs[it.id]||{b:0};
+  if(ok){s.b=Math.min(IV.length-1,(s.b||0)+1);s.d=Date.now()+IV[s.b]*DAY}else{s.b=0;s.d=Date.now()}
+  srs[it.id]=s;ls.set('shelf.srs',srs);
+  if(ok&&!quiz.again.has(it.id))quiz.right++;
+  if(!ok&&!quiz.again.has(it.id)){quiz.again.add(it.id);quiz.items.push(it)}
+}
+function qHead(){const total=quiz.items.length;return `<div class="top"><span>${esc(quiz.title)}</span><span>${quiz.n+1} of ${total}</span></div><div class="bar"><i style="width:${quiz.n/total*100}%"></i></div>`}
+function showQ(){
+  const it=quiz.items[quiz.n];
+  if(!it){const tot=quiz.items.length-quiz.again.size,pc=tot?Math.round(quiz.right/tot*100):0;
+    $('#rPage').innerHTML=`<div class="pq done"><p class="kind">${esc(quiz.title)}</p><div class="score">${quiz.right}/${tot}</div><p>${pc>=90?'Excellent. You know this cold.':pc>=70?'Solid. The ones you missed will come back in your review.':'Worth another pass. Missed questions will come back in your review.'}</p><div class="act">${quiz.back!=null?`<button class="btn ghost" data-c="${quiz.back}">Back to the chapter</button>`:''}<button class="btn" data-c="toc">Contents</button></div></div>`;
+    quiz=null;$('#rbody').scrollTop=0;return}
+  let h=`<div class="pq">${qHead()}`;
+  if(it.kind==='term'){
+    const opts=[it.def,...(it.confusers||[]).map(id=>quiz.byId[id]?.def).filter(Boolean)].slice(0,4);
+    h+=`<p class="kind">What does this mean?</p><p class="term">${esc(it.term)}</p>${it.aka?.length?`<p class="aka">Also called ${esc(it.aka.join(', '))}</p>`:'<div style="height:14px"></div>'}`;
+    if(opts.length>1){const order=shuffle(opts.map((t,n)=>({t,n})));quiz.cur={it,order};h+=order.map((o,n)=>`<button class="ch" data-pick="${n}">${esc(o.t)}</button>`).join('')}
+    else{quiz.cur={it,flash:1};h+=`<div class="act"><button class="btn" data-flip="1">Show the answer</button></div>`}
+  }else if(it.kind==='choice'){
+    const order=shuffle(it.choices.map((t,n)=>({t,n})));quiz.cur={it,order};
+    h+=`<p class="kind">${it.tag==='numbers'?'Run the numbers':it.tag==='which-way'?'Which way?':'Think it through'}</p><p class="prompt">${esc(it.prompt)}</p>${diagram(it.diagram)}${order.map((o,n)=>`<button class="ch" data-pick="${n}">${esc(o.t)}</button>`).join('')}`;
+  }else if(it.kind==='trace'){
+    const ch=Object.values(quiz.byId).filter(x=>x.kind==='trace'&&x.id.split('-').slice(0,2).join('-')===it.id.split('-').slice(0,2).join('-'));
+    const extra=shuffle([...new Set(ch.flatMap(x=>Object.keys(x.answer)))].filter(k=>!(k in it.answer))).slice(0,Math.max(1,4-Object.keys(it.answer).length));
+    const rows=shuffle([...Object.keys(it.answer),...extra]);quiz.cur={it,rows,sel:{}};
+    h+=`<p class="kind">Follow the money</p><p class="prompt">${esc(it.prompt)}</p><p class="ex">For each line, does it go up, down, or stay the same?</p>${rows.map(k=>`<div class="tr" data-row="${k}"><span>${esc(LINES[k]||k)}<small></small></span><div class="seg"><button data-tv="1" aria-label="Up">↑</button><button data-tv="0" aria-label="No change" aria-pressed="true">–</button><button data-tv="-1" aria-label="Down">↓</button></div></div>`).join('')}<div class="act"><button class="btn" data-check="1">Check</button></div>`;
+  }
+  $('#rPage').innerHTML=h+'<div id="fb"></div></div>';
+  $('#rbody').scrollTop=0;
+}
+function feedback(ok,body){
+  $('#fb').innerHTML=`<div class="fb"><b class="${ok?'okt':'not'}">${ok?'Correct':'Not quite'}</b>${body}</div><div class="act"><button class="btn" data-next="1">${quiz.n+1>=quiz.items.length?'See results':'Next'}</button></div>`;
+  $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function quizClick(e){
+  if(!quiz)return false;
+  const t=e.target.closest('[data-pick],[data-flip],[data-tv],[data-check],[data-next],[data-knew]');if(!t)return false;
+  const c=quiz.cur,it=c.it;
+  if(t.dataset.next){quiz.n++;showQ();return true}
+  if(t.dataset.pick!=null){
+    const o=c.order[+t.dataset.pick],right=it.kind==='term'?0:it.answer,ok=o.n===right;
+    document.querySelectorAll('#rPage .ch').forEach((b,n)=>{b.disabled=true;if(c.order[n].n===right)b.classList.add('ok');else if(b===t)b.classList.add('no')});
+    let body='';
+    if(it.kind==='term')body=`<p>${esc(it.def)}</p>${it.example?`<p class="ex">For example: ${esc(it.example)}</p>`:''}${diagram(it.diagram)}`;
+    else body=`${!ok&&it.notes?.[o.n]?`<p>${esc(it.notes[o.n])}</p>`:''}<p>${esc(it.why||'')}</p>`;
+    grade(it,ok);feedback(ok,body);return true;
+  }
+  if(t.dataset.flip){$('#fb').innerHTML=`<div class="fb"><p>${esc(it.def)}</p>${it.example?`<p class="ex">For example: ${esc(it.example)}</p>`:''}${diagram(it.diagram)}</div><div class="act"><button class="btn ghost" data-knew="0">I didn't know it</button><button class="btn" data-knew="1">I knew it</button></div>`;t.remove();return true}
+  if(t.dataset.knew!=null){grade(it,t.dataset.knew==='1');quiz.n++;showQ();return true}
+  if(t.dataset.tv!=null){const row=t.closest('.tr');if(row.dataset.locked)return true;row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));c.sel[row.dataset.row]=+t.dataset.tv;return true}
+  if(t.dataset.check){
+    let ok=true;
+    document.querySelectorAll('#rPage .tr').forEach(row=>{const k=row.dataset.row,want=it.answer[k]||0,got=c.sel[k]||0;row.dataset.locked=1;const good=want===got;ok=ok&&good;row.classList.add(good?'ok':'no');if(!good)row.querySelector('small').textContent='Should be: '+(want>0?'up':want<0?'down':'no change')});
+    t.remove();grade(it,ok);feedback(ok,`<p>${esc(it.why||'')}</p>`);return true;
+  }
+  return false;
+}
 /* ---------- reader ---------- */
 let fs=ls.get('shelf.fs',19),rtheme=ls.get('shelf.rtheme','paper'),saveT=null,restoring=false,curCh=null,lastCh=ls.get('shelf.lastch',{});
 function applyReader(){$('#rPage').style.setProperty('--fs',fs+'px');$('#reader').className=rtheme==='paper'?'':rtheme}
@@ -310,7 +478,7 @@ function md(t){
   const L=String(t).replace(/\r/g,'').split('\n'),out=[];
   for(let n=0;n<L.length;n++){
     const l=L[n];
-    if(/^\{\{graphic:[^}]*\}\}\s*$/.test(l))continue;
+    const g=l.match(/^\{\{graphic:([a-z0-9-]+)\}\}\s*$/);if(g){if(cur?.extras?.gfxjs)out.push('',`<div class="fgslot" data-g="${g[1]}"></div>`,'');continue}
     if(l.startsWith('?? ')){const a=(L[n+1]||'').startsWith('!! ')?L[++n].slice(3):'';out.push('',`<details class="qa"><summary>${marked.parseInline(l.slice(3))}</summary><div>${marked.parseInline(a)}</div></details>`,'');continue}
     out.push(l);
   }
@@ -331,11 +499,12 @@ function tocHTML(i){
   const done=i.chapters.filter((c,n)=>chDone(i,n)).length;
   return `<h1>${esc(i.title)}</h1><div class="by">${esc([i.author,i.chapters.length+' chapters',done?done+' read':''].filter(Boolean).join(' · '))}</div>
   <p><button class="btn" data-c="${lc??0}">${lc!=null?'Continue: '+esc(i.chapters[lc]?.t||''):'Start reading'}</button></p>
+  ${i.extras?.quiz?`<div class="pqhome" id="pqhome"><h2 style="font-size:1.3em;margin:1.4em 0 .6em">Practice</h2><button class="btn" data-q="review">Review questions that are due</button></div>`:''}
   <div class="toc">${secs.map(s=>`<h2>${esc(s.name||'Chapters')}</h2>${s.list.map(([c,n])=>`<button data-c="${n}" class="${chDone(i,n)?'done':''}"><span>${esc(c.id)}</span><span>${esc(c.t)}</span><small>${chDone(i,n)?'Read':c.m?c.m+' min':''}</small></button>`).join('')}`).join('')}</div>`;
 }
 async function openItem(id,ch=null,push=true){
   const i=items.find(x=>x.id===id);if(!i)return;
-  saveProg();
+  saveProg();quiz=null;window.FG?.unmountAll();
   cur=i;curCh=i.chapters&&ch!=null&&i.chapters[ch]?+ch:null;
   const h='r-'+id+(curCh!=null?'-c'+curCh:'');
   if(push&&location.hash!=='#'+h)location.hash=h;
@@ -345,7 +514,7 @@ async function openItem(id,ch=null,push=true){
   $('#reader').hidden=false;document.body.style.overflow='hidden';
   applyReader();
   opened[i.id]=Date.now();ls.set('shelf.opened',opened);
-  if(i.chapters&&curCh==null){$('#rPage').innerHTML=tocHTML(i);$('#rbody').scrollTop=0;$('#rProg').style.width=(bookProg(i)*100)+'%';return}
+  if(i.chapters&&curCh==null){$('#rPage').innerHTML=tocHTML(i);fillPractice(i);$('#rbody').scrollTop=0;$('#rProg').style.width=(bookProg(i)*100)+'%';return}
   const head=c?`<div class="eyebrow">${esc(['Chapter '+c.id,c.s,c.m?c.m+' min':''].filter(Boolean).join(' · '))}</div><h1>${esc(c.t)}</h1>${c.d?`<p class="lead">${esc(c.d)}</p>`:''}`
     :`<h1>${esc(i.title||'Untitled')}</h1><div class="by">${esc([i.author,kindLabel[i.kind]].filter(Boolean).join(' · '))}</div>`;
   $('#rPage').innerHTML=head+'<p class="status">Opening…</p>';
@@ -358,20 +527,24 @@ async function openItem(id,ch=null,push=true){
   if(cur!==i||(c&&curCh!==i.chapters.indexOf(c)))return;
   if(c){
     const p=i.chapters[curCh-1],nx=i.chapters[curCh+1];
+    if(i.extras?.quiz)body+=`<div class="act" style="margin-top:3em"><button class="btn ghost" style="width:100%" data-q="ch:${esc(c.id)}">Practice this chapter</button></div>`;
     body+=`<div class="chnav">${p?`<button data-c="${curCh-1}"><small>Previous</small>${esc(p.t)}</button>`:''}${nx?`<button class="next" data-c="${curCh+1}"><small>Next chapter</small>${esc(nx.t)}</button>`:`<button class="next" data-c="toc"><small>You reached the end</small>Back to contents</button>`}</div>`;
     lastCh[i.id]=curCh;ls.set('shelf.lastch',lastCh);
   }
   $('#rPage').innerHTML=head+body;
+  mountGfx(i);
   restoring=true;
   requestAnimationFrame(()=>{const b=$('#rbody');b.scrollTop=(b.scrollHeight-b.clientHeight)*(prog[pk()]||0);updProg();setTimeout(()=>restoring=false,300)});
 }
-function closeReader(){saveProg();cur=null;curCh=null;$('#reader').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);renderShelf()}
+function closeReader(){saveProg();quiz=null;window.FG?.unmountAll();cur=null;curCh=null;$('#reader').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);renderShelf()}
 function pct(){const b=$('#rbody');const m=b.scrollHeight-b.clientHeight;return m>0?Math.min(1,b.scrollTop/m):1}
 function updProg(){if(cur?.chapters&&curCh==null)return;$('#rProg').style.width=(pct()*100)+'%'}
 function saveProg(){clearTimeout(saveT);if(!cur||(cur.chapters&&curCh==null))return;const p=Math.round(pct()*1000)/1000;if(cur.chapters&&p<(prog[pk()]||0)&&prog[pk()]>=0.95)return;prog[pk()]=p;ls.set('shelf.prog',prog)}
 $('#rPage').addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#ch-"]');
   if(a){e.preventDefault();const n=cur?.chapters?.findIndex(c=>c.id===a.getAttribute('href').slice(4));if(n>=0)openItem(cur.id,n);else toast('That chapter isn\'t written yet');return}
+  if(quizClick(e))return;
+  const q=e.target.closest('[data-q]');if(q&&cur){startQuiz(cur,q.dataset.q);return}
   const b=e.target.closest('[data-c]');
   if(b&&cur){const v=b.dataset.c;openItem(cur.id,v==='toc'?null:+v)}
 });
@@ -451,7 +624,7 @@ $('#contBtn').onclick=()=>{const id=$('#contBtn').dataset.id;openItem(id,lastCh[
 $('#addBtn').onclick=addSheet;
 $('#helpBtn').onclick=helpSheet;
 $('#lockBtn').onclick=lock;
-$('#rBack').onclick=()=>{if(cur?.chapters&&curCh!=null)openItem(cur.id,null);else closeReader()};
+$('#rBack').onclick=()=>{if(quiz){const b=quiz.back;quiz=null;openItem(cur.id,b);return}if(cur?.chapters&&curCh!=null)openItem(cur.id,null);else closeReader()};
 $('#rMore').onclick=moreSheet;
 $('#rSmall').onclick=()=>{fs=Math.max(14,fs-1);ls.set('shelf.fs',fs);applyReader()};
 $('#rBig').onclick=()=>{fs=Math.min(30,fs+1);ls.set('shelf.fs',fs);applyReader()};

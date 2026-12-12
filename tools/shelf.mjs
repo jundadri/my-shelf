@@ -82,6 +82,16 @@ if (cmd === 'init') {
   lib.books.push(book);
   await writeLib(lib, k);
   console.log('Added book', id, book.title, '-', chs.length, 'chapters');
+} else if (cmd === 'attach') {
+  // Encrypt an extra file for a book (e.g. gfxjs, gfxcss, quiz) as books/<id>-<name>.bin and flag it on the book.
+  const [bookId, name, file] = rest;
+  const k = await key(), lib = await readLib(k);
+  const b = lib.books.find(x => x.id === bookId);
+  if (!b || !name || !file) throw new Error('Usage: attach <bookId> <name> <file>');
+  fs.writeFileSync(p('books', `${bookId}-${name}.bin`), await enc(fs.readFileSync(file), k));
+  b.extras = {...(b.extras || {}), [name]: true};
+  await writeLib(lib, k);
+  console.log('Attached', name, 'to', b.title);
 } else if (cmd === 'list') {
   const lib = await readLib(await key());
   for (const b of lib.books) console.log(b.id, '|', b.kind, '|', b.title, b.author ? '— ' + b.author : '');
