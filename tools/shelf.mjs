@@ -3,6 +3,8 @@
 //   node tools/shelf.mjs add <file> --title "T" [--author "A"] [--kind book|note]
 //   node tools/shelf.mjs list
 //   node tools/shelf.mjs remove <id>
+//   SHELF_PASSWORD=new node tools/shelf.mjs rekey   change the password (re-encrypts everything)
+//     (no key file on this computer? also set SHELF_OLD_PASSWORD=current)
 // The key lives outside the repo in ~/.my-shelf.key.json and is never committed.
 import {webcrypto as wc, randomBytes} from 'node:crypto';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
@@ -101,6 +103,30 @@ if (cmd === 'init') {
   for (const f of fs.readdirSync(p('books'))) if (f === rest[0] + '.bin' || f.startsWith(rest[0] + '-')) fs.rmSync(p('books', f));
   await writeLib(lib, k);
   console.log('Removed', rest[0]);
+} else if (cmd === 'rekey') {
+  // Change the password: re-encrypt every file with a key from the new password.
+  const pw = process.env.SHELF_PASSWORD;
+  if (!pw) throw new Error('Set SHELF_PASSWORD to the NEW password.');
+  let old;
+  if (fs.existsSync(KEYFILE)) old = await key();
+  else if (process.env.SHELF_OLD_PASSWORD) {
+    const cfg = JSON.parse(fs.readFileSync(p('salt.json'), 'utf8'));
+    const base = await subtle.importKey('raw', new TextEncoder().encode(process.env.SHELF_OLD_PASSWORD), 'PBKDF2', false, ['deriveKey']);
+    old = await subtle.deriveKey({name: 'PBKDF2', salt: Buffer.from(cfg.salt, 'base64'), iterations: cfg.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  } else throw new Error(`No key file at ${KEYFILE}. Set SHELF_OLD_PASSWORD to the current password too.`);
+  const files = ['library.bin', ...fs.readdirSync(p('books')).filter(f => f.endsWith('.bin')).map(f => path.join('books', f))];
+  const plain = [];
+  try { for (const f of files) plain.push([f, await dec(fs.readFileSync(p(f)), old)]); }
+  catch { throw new Error('Could not open the shelf with the current key or password. Nothing was changed.'); }
+  const salt = randomBytes(16);
+  const raw = await deriveRaw(pw, salt);
+  const nk = await subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  for (const [f, b] of plain) fs.writeFileSync(p(f) + '.tmp', await enc(b, nk));
+  if (fs.existsSync(KEYFILE)) fs.copyFileSync(KEYFILE, KEYFILE + '.old');
+  for (const [f] of plain) fs.renameSync(p(f) + '.tmp', p(f));
+  fs.writeFileSync(p('salt.json'), JSON.stringify({salt: salt.toString('base64'), iter: ITER}) + '\n');
+  fs.writeFileSync(KEYFILE, JSON.stringify({key: raw.toString('base64')}), {mode: 0o600});
+  console.log(`Password changed: ${plain.length} files re-encrypted. Commit and push to make it live.`);
 } else {
-  console.log('Commands: init, add, list, remove');
+  console.log('Commands: init, add, add-book, attach, list, remove, rekey');
 }
