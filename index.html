@@ -203,6 +203,9 @@ textarea.f{min-height:200px;resize:vertical;font-family:Literata,Georgia,serif;l
 .menu button{display:flex;width:100%;align-items:center;min-height:52px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:17px;text-align:left;padding:0 4px}
 .menu button:last-child{border:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;z-index:60;font-size:15px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-family:Inter,sans-serif;font-size:.9em;line-height:1.45;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--acc);margin:1px 0 0}
+.ck.on span{color:var(--mut);text-decoration:line-through}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -479,6 +482,7 @@ function md(t){
   for(let n=0;n<L.length;n++){
     const l=L[n];
     const g=l.match(/^\{\{graphic:([a-z0-9-]+)\}\}\s*$/);if(g){if(cur?.extras?.gfxjs)out.push('',`<div class="fgslot" data-g="${g[1]}"></div>`,'');continue}
+    const ck=l.match(/^- \[([ xX])\] (.*)$/);if(ck){out.push('',`<div class="ckslot" data-ln="${n}" data-on="${ck[1]===' '?0:1}" data-t="${encodeURIComponent(ck[2])}"></div>`,'');continue}
     if(l.startsWith('?? ')){const a=(L[n+1]||'').startsWith('!! ')?L[++n].slice(3):'';out.push('',`<details class="qa"><summary>${marked.parseInline(l.slice(3))}</summary><div>${marked.parseInline(a)}</div></details>`,'');continue}
     out.push(l);
   }
@@ -532,7 +536,7 @@ async function openItem(id,ch=null,push=true){
     lastCh[i.id]=curCh;ls.set('shelf.lastch',lastCh);
   }
   $('#rPage').innerHTML=head+body;
-  mountGfx(i);
+  mountGfx(i);mountChecks();
   restoring=true;
   requestAnimationFrame(()=>{const b=$('#rbody');b.scrollTop=(b.scrollHeight-b.clientHeight)*(prog[pk()]||0);updProg();setTimeout(()=>restoring=false,300)});
 }
@@ -540,6 +544,25 @@ function closeReader(){saveProg();quiz=null;window.FG?.unmountAll();cur=null;cur
 function pct(){const b=$('#rbody');const m=b.scrollHeight-b.clientHeight;return m>0?Math.min(1,b.scrollTop/m):1}
 function updProg(){if(cur?.chapters&&curCh==null)return;$('#rProg').style.width=(pct()*100)+'%'}
 function saveProg(){clearTimeout(saveT);if(!cur||(cur.chapters&&curCh==null))return;const p=Math.round(pct()*1000)/1000;if(cur.chapters&&p<(prog[pk()]||0)&&prog[pk()]>=0.95)return;prog[pk()]=p;ls.set('shelf.prog',prog)}
+/* ---------- checklists: ticks are saved on this device ---------- */
+let ticks=ls.get('shelf.ticks',{});
+function ckCount(){const all=[...document.querySelectorAll('#rPage .ck input')];if(!all.length)return;let s=$('#ckc');if(!s){const by=$('#rPage .by');if(!by)return;s=document.createElement('span');s.id='ckc';by.append(s)}s.textContent=` · ${all.filter(x=>x.checked).length} of ${all.length} done`}
+function mountChecks(){
+  const sl=[...document.querySelectorAll('#rPage .ckslot')];if(!sl.length||!cur)return;
+  const st=ticks[pk()];
+  sl.forEach(el=>{const n=+el.dataset.ln,on=st?st.includes(n):el.dataset.on==='1';
+    const lab=document.createElement('label');lab.className='ck'+(on?' on':'');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=on;cb.dataset.ln=n;
+    const sp=document.createElement('span');sp.textContent=decodeURIComponent(el.dataset.t);
+    lab.append(cb,sp);el.replaceWith(lab)});
+  ckCount();
+}
+$('#rPage').addEventListener('change',e=>{
+  const x=e.target;if(!x.matches('.ck input')||!cur)return;
+  x.closest('.ck').classList.toggle('on',x.checked);
+  ticks[pk()]=[...document.querySelectorAll('#rPage .ck input')].filter(c=>c.checked).map(c=>+c.dataset.ln);
+  ls.set('shelf.ticks',ticks);ckCount();
+});
 $('#rPage').addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#ch-"]');
   if(a){e.preventDefault();const n=cur?.chapters?.findIndex(c=>c.id===a.getAttribute('href').slice(4));if(n>=0)openItem(cur.id,n);else toast('That chapter isn\'t written yet');return}
