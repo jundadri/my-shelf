@@ -112,6 +112,16 @@ main{padding:24px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 :where(.page) > .scroll :is(th,td){border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 :where(.page) > .scroll th{font-weight:600}
 .page a[href^="#ch-"]{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;line-height:1.45;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.ck i{flex:none;width:22px;height:22px;border:2px solid var(--mut);border-radius:6px;margin-top:.12em;display:grid;place-items:center;box-sizing:border-box}
+.ck.on i{background:var(--acc);border-color:var(--acc)}
+.ck.on i::after{content:"";width:5px;height:10px;border:solid #2a0f0a;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ck.on span{color:var(--mut);text-decoration:line-through}
+.ck p{margin:0}
+.ckbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);padding:10px 0;margin-bottom:6px;border-bottom:1px solid var(--line);font:500 14px Inter,sans-serif;color:var(--mut)}
+.ckbar b{color:var(--ink)}
+.ckbar button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif}
+.page .ckh{margin-top:1.4em}
 .qa{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;padding:0;font-family:Inter,sans-serif;font-size:.85em}
 .qa summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}
 .qa summary::-webkit-details-marker{display:none}
@@ -485,9 +495,38 @@ function md(t){
   const html=DOMPurify.sanitize(marked.parse(out.join('\n').replace(/\]\(ch:([\d.]+)\)/g,'](#ch-$1)')),{FORBID_TAGS:['style','form','input','button','textarea','select','iframe'],FORBID_ATTR:['style']});
   return html.replace(/<table>/g,'<div class="scroll"><table>').replace(/<\/table>/g,'</table></div>');
 }
+/* checklist mode: every line becomes a tick box; state kept per item on this device */
+let chk=ls.get('shelf.chk',{});
+const hasTasks=t=>/^\s*[-*+]\s+\[[ xX]\]\s/m.test(t);
+const inl=s=>window.marked&&window.DOMPurify?DOMPurify.sanitize(marked.parseInline(s),{FORBID_TAGS:['style','form','input','button','textarea','select','iframe'],FORBID_ATTR:['style']}):esc(s);
+function checklist(t,key){
+  const st=chk[key]||(chk[key]={}),done=st.done||(st.done={}),seen={};let total=0,n=0;
+  const L=String(t).replace(/\r/g,'').split('\n'),fw=x=>(x||'').trim().replace(/^([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/,'').split(/[\s:]/)[0].toLowerCase();
+  const rows=L.map((l,j)=>{
+    l=l.trim();
+    /* a short line opening a block of different-looking lines ("Week 1", "January:") is a label, not a task */
+    if(l&&!/^([-*+]|\d+[.)]|#)/.test(l)&&l.length<=40&&!(L[j-1]||'').trim()&&(L[j+1]||'').trim()&&(/:$/.test(l)||fw(l)!==fw(L[j+1])))return `<h2 class="ckh">${inl(l.replace(/:$/,''))}</h2>`;if(!l||/^\{\{graphic:/.test(l)||/^([-*_]\s*){3,}$/.test(l)||/^```/.test(l))return '';
+    const h=l.match(/^#{1,6}\s+(.*)$/);if(h)return `<h2 class="ckh">${inl(h[1])}</h2>`;
+    const pre=l.match(/^[-*+]\s+\[([ xX])\]\s+/);
+    l=l.replace(/^([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/,'').replace(/^>\s*/,'');if(!l)return '';
+    const c=seen[l]=(seen[l]||0)+1,k=c>1?l+'#'+c:l;
+    if(done[k]==null&&pre&&pre[1]!==' ')done[k]=1;
+    const on=!!done[k];total++;if(on)n++;
+    return `<div class="ck${on?' on':''}" role="checkbox" tabindex="0" aria-checked="${on}" data-k="${esc(k)}"><i></i><span>${inl(l)}</span></div>`;
+  }).join('');
+  st.total=total;st.count=n;ls.set('shelf.chk',chk);
+  return `<div class="ckbar"><span><b id="ckN">${n}</b> of ${total} done</span><button data-cknext>Next unchecked</button></div>${rows}`;
+}
+function ckCount(){const n=document.querySelectorAll('#rPage .ck.on').length;if($('#ckN'))$('#ckN').textContent=n;chk[pk()].count=n;ls.set('shelf.chk',chk)}
+function ckToggle(el){
+  const k=pk(),st=chk[k]||(chk[k]={done:{}}),on=!el.classList.contains('on');
+  el.classList.toggle('on',on);el.setAttribute('aria-checked',on);
+  if(on)st.done[el.dataset.k]=1;else st.done[el.dataset.k]=0;
+  ckCount();
+}
 const pk=()=>cur.chapters?cur.id+'/'+curCh:cur.id;
 const chDone=(i,n)=>(prog[i.id+'/'+n]||0)>=0.95;
-function bookProg(i){if(!i.chapters)return prog[i.id]||0;let d=0;i.chapters.forEach((c,n)=>{if(chDone(i,n))d++});return d/i.chapters.length}
+function bookProg(i){const c=chk[i.id];if(!i.chapters&&c?.on&&c.total)return (c.count||0)/c.total;if(!i.chapters)return prog[i.id]||0;let d=0;i.chapters.forEach((c,n)=>{if(chDone(i,n))d++});return d/i.chapters.length}
 async function contentOf(i,n){
   if(i.local)return i.blob?{blob:i.blob}:{text:i.text||''};
   const bytes=await decrypt(await getBin('books/'+i.id+(n!=null?'-'+n:'')+'.bin'));
@@ -522,7 +561,7 @@ async function openItem(id,ch=null,push=true){
   try{
     const r=await contentOf(i,curCh);
     if(r.blob){const u=urls[i.id]||(urls[i.id]=URL.createObjectURL(r.blob));body=i.kind==='image'?`<img src="${u}" alt="">`:`<p><a class="btn" href="${u}" target="_blank" rel="noopener">Open PDF full screen</a></p><iframe src="${u}" title="${esc(i.title)}"></iframe>`}
-    else body=md(r.text);
+    else{const st=chk[pk()];if(st?.on??hasTasks(r.text)){(chk[pk()]||(chk[pk()]={})).on=true;body=checklist(r.text,pk())}else body=md(r.text)}
   }catch{body='<p>Couldn\'t open this. Check your connection and try again.</p>'}
   if(cur!==i||(c&&curCh!==i.chapters.indexOf(c)))return;
   if(c){
@@ -541,6 +580,8 @@ function pct(){const b=$('#rbody');const m=b.scrollHeight-b.clientHeight;return 
 function updProg(){if(cur?.chapters&&curCh==null)return;$('#rProg').style.width=(pct()*100)+'%'}
 function saveProg(){clearTimeout(saveT);if(!cur||(cur.chapters&&curCh==null))return;const p=Math.round(pct()*1000)/1000;if(cur.chapters&&p<(prog[pk()]||0)&&prog[pk()]>=0.95)return;prog[pk()]=p;ls.set('shelf.prog',prog)}
 $('#rPage').addEventListener('click',e=>{
+  const ck=e.target.closest('.ck');if(ck&&!e.target.closest('a')){ckToggle(ck);return}
+  if(e.target.closest('[data-cknext]')){const n=document.querySelector('#rPage .ck:not(.on)');if(n){const b=$('#rbody');b.scrollTo({top:b.scrollTop+n.getBoundingClientRect().top-b.getBoundingClientRect().top-70,behavior:'smooth'})}else toast('All done!');return}
   const a=e.target.closest('a[href^="#ch-"]');
   if(a){e.preventDefault();const n=cur?.chapters?.findIndex(c=>c.id===a.getAttribute('href').slice(4));if(n>=0)openItem(cur.id,n);else toast('That chapter isn\'t written yet');return}
   if(quizClick(e))return;
@@ -548,6 +589,7 @@ $('#rPage').addEventListener('click',e=>{
   const b=e.target.closest('[data-c]');
   if(b&&cur){const v=b.dataset.c;openItem(cur.id,v==='toc'?null:+v)}
 });
+$('#rPage').addEventListener('keydown',e=>{const ck=e.target.closest?.('.ck');if(ck&&(e.key===' '||e.key==='Enter')){e.preventDefault();ckToggle(ck)}});
 $('#rToc').onclick=()=>cur&&openItem(cur.id,null);
 
 /* ---------- sheets ---------- */
@@ -592,6 +634,8 @@ function moreSheet(){
   const i=cur;if(!i)return;
   openSheet(`<h2 style="font-size:22px">${esc(i.title)}</h2><div class="menu">
     <button data-a="fav">${favs[i.id]?'Remove from favourites':'Add to favourites'}</button>
+    ${isFile(i.kind)||(i.chapters&&curCh==null)?'':`<button data-a="chk">${chk[pk()]?.on?'Show as normal text':'Make it a checklist'}</button>`}
+    ${chk[pk()]?.on?'<button data-a="unchk">Untick everything</button>':''}
     <button data-a="restart">Start again from the top</button>
     ${i.local?'<button data-a="del" style="color:#c8323b">Delete from this phone</button>':''}
     <button data-a="x">Close</button></div>
@@ -600,6 +644,8 @@ function moreSheet(){
     const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a==='x')return closeSheet();
     if(a==='fav'){favs[i.id]?delete favs[i.id]:favs[i.id]=1;ls.set('shelf.favs',favs);closeSheet();toast(favs[i.id]?'Added to favourites':'Removed from favourites');return}
+    if(a==='chk'){const st=chk[pk()]||(chk[pk()]={});st.on=!st.on;ls.set('shelf.chk',chk);closeSheet();openItem(i.id,curCh,false);return}
+    if(a==='unchk'){openSheet(`<h2>Untick everything?</h2><p>This clears every tick in this checklist.</p><div class="row"><button class="btn ghost" id="dNo">Cancel</button><button class="btn danger" id="dYes">Untick all</button></div>`);$('#dNo').onclick=closeSheet;$('#dYes').onclick=()=>{chk[pk()].done={};ls.set('shelf.chk',chk);closeSheet();openItem(i.id,curCh,false)};return}
     if(a==='restart'){closeSheet();$('#rbody').scrollTop=0;if(cur)prog[pk()]=0;saveProg();return}
     if(a==='del'){openSheet(`<h2>Delete “${esc(i.title)}”?</h2><p>This removes it from this phone for good.</p><div class="row"><button class="btn ghost" id="dNo">Keep it</button><button class="btn danger" id="dYes">Delete</button></div>`);
       $('#dNo').onclick=closeSheet;
